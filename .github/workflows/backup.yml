@@ -1,0 +1,71 @@
+# Backup logger: captures the City feed only while the main (box) logger is over 10 min stale. Code: backup-logger/backup.py in the private d83-core repo.
+# v43: GitHub's */5 schedule fires only a few times a day, so each run now loops (one check every 5 min) for ~5.75 h
+# and then starts the next run itself by workflow_dispatch (allowed with the built-in token). The schedule and the
+# box (publish.sh backup_revive) only restart the chain if it ever stops. The concurrency group keeps one chain.
+# Phone alerts ("Stopped Updating" / "Back Up") now come from an outside dead-man switch, so this workflow stays quiet
+# (ALERTS=off) to avoid duplicate pushes. v56: each check also restarts the Actions collector chain if it has stopped. A simulate_stale test run does one check and does not chain.
+name: Backup Logger
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch:
+    inputs:
+      simulate_stale: { description: "Test: treat the main logger as stale (one check, no chain)", type: boolean, default: false }
+      loop_minutes: { description: "How long this run loops before starting the next (test: 1)", type: string, default: "345" }
+permissions: { contents: write, actions: write }
+concurrency: { group: backup-logger, cancel-in-progress: false }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ALERTS: "off"
+      SIMULATE: ${{ inputs.simulate_stale && 'true' || '' }}
+      GH_TOKEN: ${{ github.token }}
+      LOOP_MIN: ${{ inputs.loop_minutes || '345' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 30 }
+      - name: Fetch private code (d83-core)
+        env: { D83_CORE_TOKEN: "${{ secrets.D83_CORE_TOKEN }}" }
+        run: |
+          # cloned OUTSIDE the workspace so nothing private can ever be committed to this public repo; the token is passed
+          # through git's environment config (never on a command line, never echoed) and is not stored in the clone
+          set +x
+          if [ -n "$D83_CORE_TOKEN" ]; then
+            hdr="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$D83_CORE_TOKEN" | base64 -w0)"; echo "::add-mask::$(printf '%s' "$hdr" | cut -d' ' -f3)"
+            export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="$hdr"
+            rm -rf "$RUNNER_TEMP/d83-core"
+            git clone -q --depth 1 https://github.com/district83-hfd/d83-core.git "$RUNNER_TEMP/d83-core" 2>&1 | sed 's/AUTHORIZATION.*/<hidden>/' || true
+          fi
+          if [ -d "$RUNNER_TEMP/d83-core/collector" ]; then echo "d83-core checked out: $(git -C "$RUNNER_TEMP/d83-core" rev-parse --short HEAD)"; else echo "::error::could not check out d83-core"; exit 1; fi
+      - name: Check every 5 min for ~5.75 h
+        run: |
+          set +e   # keep looping through any single failed command
+          git config user.name "District 83"; git config user.email "345840453+d83hfd-publisher@users.noreply.github.com"
+          end=$(( $(date +%s) + ${LOOP_MIN:-345} * 60 )); [ -n "$SIMULATE" ] && end=0; n=0
+          while :; do
+            n=$((n + 1)); t0=$(date +%s)
+            timeout 60 git fetch -q origin main && git reset -q --hard origin/main || echo "fetch failed"
+            : > out.txt
+            GITHUB_OUTPUT=out.txt D83_SITE_URL=https://d83-hfd.district83-hfd.workers.dev/ timeout 120 python3 "$RUNNER_TEMP/d83-core/backup-logger/backup.py" || echo "backup.py failed"
+            git add backup backup_status.json
+            if ! git diff --cached --quiet; then
+              git commit -qm "backup $(TZ=America/Chicago date '+%F %H:%M %Z')"; pushed=0
+              for i in 1 2 3 4; do
+                if timeout 60 git pull -q --rebase -X theirs origin main && timeout 60 git push -q origin HEAD:main; then pushed=1; echo "pushed (try $i)"; break; fi
+                git rebase --abort 2>/dev/null; sleep $((i * 7))
+              done
+              [ $pushed = 1 ] || { echo "push failed after 4 tries"; git reset -q --hard origin/main; }
+            fi
+            # v56: the live collector now runs on Actions (collector.yml); restart its chain if no run is queued or running
+            if [ -z "$SIMULATE" ]; then
+              act=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/collector.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length' 2>/dev/null)
+              if [ "$act" = "0" ]; then gh workflow run collector.yml --ref main -R "$GITHUB_REPOSITORY" && echo "collector chain was not running: started it"; fi
+            fi
+            [ $(date +%s) -ge $end ] && break
+            sleep $(( 300 - ( $(date +%s) - t0 ) % 300 ))
+          done
+          echo "done after $n check(s)"
+      - name: Start the next run (keeps the chain going)
+        if: ${{ always() && !inputs.simulate_stale }}
+        run: gh workflow run backup.yml --ref main -R "$GITHUB_REPOSITORY"

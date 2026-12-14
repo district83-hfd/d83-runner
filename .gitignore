@@ -1,0 +1,4 @@
+*.db
+*.enc
+*.env
+__pycache__/
