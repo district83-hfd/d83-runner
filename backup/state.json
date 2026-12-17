@@ -1,3 +1,8 @@
 {
- "alerted": false
+ "alerted": true,
+ "alerted_at": 1797474494484,
+ "captures": 1,
+ "last_capture": 1797474494484,
+ "outage_since": 1797474494484,
+ "test": false
 }

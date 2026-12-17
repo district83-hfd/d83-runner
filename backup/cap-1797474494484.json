@@ -1,0 +1,95 @@
+{
+ "feed_n": 67,
+ "rows": [
+  {
+   "ALARM_LEVEL": 0,
+   "Address": "ASHFORD POINT DR",
+   "CALL_TIME": 1797473940000,
+   "CrossStreet": "BLK ASHBURNHAM DR",
+   "IncidentType": "EMS EVENT",
+   "KeyMap": "528C",
+   "LATITUDE": 29.719549,
+   "LONGITUDE": -95.610526,
+   "Units": "L076"
+  },
+  {
+   "ALARM_LEVEL": 1,
+   "Address": "MISTY MEADOW LN",
+   "CALL_TIME": 1797473880000,
+   "CrossStreet": "BLK COUNTRY PLACE DR",
+   "IncidentType": "APARTMENT FIRE",
+   "KeyMap": "489A",
+   "LATITUDE": 29.780215,
+   "LONGITUDE": -95.596892,
+   "Units": "RE010,D083,E075,SF057,L078,E057,M075,D078,E069,L075"
+  },
+  {
+   "ALARM_LEVEL": 1,
+   "Address": "GESSNER RD",
+   "CALL_TIME": 1797473640000,
+   "CrossStreet": "BLK LAZY OAKS ST",
+   "IncidentType": "GAS LEAK",
+   "KeyMap": "450W",
+   "LATITUDE": 29.798834,
+   "LONGITUDE": -95.544765,
+   "Units": "M083"
+  },
+  {
+   "ALARM_LEVEL": 0,
+   "Address": "WW BOONE RD-BRAYS BAYOU BOONE RD",
+   "CALL_TIME": 1797473400000,
+   "CrossStreet": "BLK BELLAIRE BLVD",
+   "IncidentType": "EMS EVENT",
+   "KeyMap": "529F",
+   "LATITUDE": 29.705428,
+   "LONGITUDE": -95.575426,
+   "Units": "A073,E076"
+  },
+  {
+   "ALARM_LEVEL": 0,
+   "Address": "SUGAR HILL DR",
+   "CALL_TIME": 1797472620000,
+   "CrossStreet": "BLK BRIARBROOK DR",
+   "IncidentType": "EMS EVENT",
+   "KeyMap": "489R",
+   "LATITUDE": 29.75335,
+   "LONGITUDE": -95.552091,
+   "Units": "A069"
+  },
+  {
+   "ALARM_LEVEL": 0,
+   "Address": "WHITTINGTON DR",
+   "CALL_TIME": 1797472560000,
+   "CrossStreet": "BLK WESTMEAD DR",
+   "IncidentType": "EMS EVENT",
+   "KeyMap": "488Q",
+   "LATITUDE": 29.746434,
+   "LONGITUDE": -95.610071,
+   "Units": "A083"
+  },
+  {
+   "ALARM_LEVEL": 0,
+   "Address": "ENCLAVE PKWY",
+   "CALL_TIME": 1797466260000,
+   "CrossStreet": "BLK WESTELLA DR",
+   "IncidentType": "EMS EVENT",
+   "KeyMap": "488Q",
+   "LATITUDE": 29.750367,
+   "LONGITUDE": -95.618741,
+   "Units": "A076"
+  },
+  {
+   "ALARM_LEVEL": 1,
+   "Address": "SAXON DR",
+   "CALL_TIME": 1797462660000,
+   "CrossStreet": "BLK BOLIN RD",
+   "IncidentType": "BUILDING FIRE",
+   "KeyMap": "451K",
+   "LATITUDE": 29.825776,
+   "LONGITUDE": -95.480795,
+   "Units": "L004,E004,E050,ARS731,ARS727,A005"
+  }
+ ],
+ "test": false,
+ "ts": 1797474494484
+}
